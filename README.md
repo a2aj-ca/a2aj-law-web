@@ -62,4 +62,8 @@ all data we collect.
 
 ## Acknowledgements
 
-This web app's code was generated with the assistance of [Claude Code](https://claude.com/claude-code).
+This web app's code was generated with the assistance of [Claude Code](https://claude.com/claude-code). 
+
+This research output was supported in part by the Law Foundation of Ontario, the Social Sciences and Humanities Research Council of Canada, and the Digital Research Alliance of Canada.
+
+
