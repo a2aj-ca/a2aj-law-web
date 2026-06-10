@@ -13,7 +13,8 @@ const CITATION_LAWS = /^(RSC|SC|SOR|LRC|LC|DORS|RSO|SO|LRO|LO|O\s?Reg|Règl|RSBC
 /* ---------- coverage (live, no manual updates) ---------- */
 
 async function loadCoverage() {
-  const cached = sessionStorage.getItem("a2aj-coverage");
+  const cacheKey = USE_BENCH ? "a2aj-coverage-bench" : "a2aj-coverage";
+  const cached = sessionStorage.getItem(cacheKey);
   if (cached) {
     COVERAGE = JSON.parse(cached);
   } else {
@@ -22,7 +23,7 @@ async function loadCoverage() {
       apiGet("/coverage", { doc_type: "laws" }),
     ]);
     COVERAGE = { cases: cases.results, laws: laws.results };
-    sessionStorage.setItem("a2aj-coverage", JSON.stringify(COVERAGE));
+    sessionStorage.setItem(cacheKey, JSON.stringify(COVERAGE));
   }
   renderDatasetSelect();
   renderCoverageTable();
@@ -77,7 +78,7 @@ function setDocType(type) {
 /* ---------- search ---------- */
 
 function docUrl(citation) {
-  return `document.html?citation=${encodeURIComponent(citation)}&doc_type=${DOC_TYPE}`;
+  return `document.html?citation=${encodeURIComponent(citation)}&doc_type=${DOC_TYPE}${USE_BENCH ? "&bench=1" : ""}`;
 }
 
 function resultCard(item, { direct = false } = {}) {
@@ -185,6 +186,7 @@ function syncUrl() {
   if ($("#f-from").value) p.set("from", $("#f-from").value);
   if ($("#f-to").value) p.set("to", $("#f-to").value);
   if ($("#f-sort").value !== "default") p.set("sort", $("#f-sort").value);
+  if (USE_BENCH) p.set("bench", "1");
   history.replaceState(null, "", "?" + p.toString());
 }
 
@@ -224,6 +226,20 @@ $("#search-form").addEventListener("submit", (e) => {
   syncUrl();
   doSearch();
 });
+
+// a2ajBench toggle: switch between the live API and the frozen benchmark API
+$("#bench").addEventListener("change", () => {
+  USE_BENCH = $("#bench").checked;
+  syncUrl();
+  loadCoverage();
+  if ($("#q-text").value.trim() || $("#q-name").value.trim()) doSearch();
+});
+
+// apply bench mode from the URL before the first coverage load
+if (new URLSearchParams(location.search).get("bench") === "1") {
+  $("#bench").checked = true;
+  USE_BENCH = true;
+}
 
 loadCoverage()
   .then(() => {

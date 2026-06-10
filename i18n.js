@@ -2,6 +2,12 @@
 "use strict";
 
 const API_BASE = "https://api.a2aj.ca";
+const BENCH_API_BASE = "https://bench-06-26-api.a2aj.ca"; // data frozen 2026-06-01 for A2AJ Benchmark
+let USE_BENCH = false;
+
+function apiBase() {
+  return USE_BENCH ? BENCH_API_BASE : API_BASE;
+}
 
 const I18N = {
   en: {
@@ -45,11 +51,16 @@ const I18N = {
     error_generic: "Something went wrong while contacting the database. Please try again.",
     error_rate: "Rate limit reached (1,000 requests/hour). Please wait a moment and try again.",
     unofficial: "Unofficial reproduction",
-    footer_credit: 'A project of <a href="https://a2aj.ca">Access to Algorithmic Justice (A2AJ)</a>, Osgoode Hall Law School, York University.',
+    license_btn: "Licence",
+    license_label: "Licence for this document:",
+    bench_tip: "Select for data frozen as of June 1 2026 for developing A2AJ Benchmark materials",
+    footer_credit: 'A project of <a href="https://a2aj.ca">Access to Algorithmic Justice (A2AJ)</a> — making Canadian legal data accessible to all.',
     footer_api: "API",
     footer_bulk: "Bulk data",
+    footer_privacy: "Privacy policy",
+    footer_terms: "Terms & data licences",
     footer_contact: "Contact",
-    disclaimer: "Documents are unofficial reproductions provided for research and education. Always verify against the official source before citing.",
+    disclaimer: "Documents are unofficial reproductions provided for research and education, without any affiliation with the courts, tribunals, or governments that produce the documents. Always verify against the official source before citing.",
   },
   fr: {
     tagline: "Recherchez les décisions des cours et tribunaux canadiens, les lois et les règlements — un accès libre et gratuit pour tous.",
@@ -92,11 +103,16 @@ const I18N = {
     error_generic: "Une erreur est survenue lors de la communication avec la base de données. Veuillez réessayer.",
     error_rate: "Limite de requêtes atteinte (1 000 par heure). Veuillez patienter un moment et réessayer.",
     unofficial: "Reproduction non officielle",
-    footer_credit: 'Un projet d’<a href="https://a2aj.ca">Access to Algorithmic Justice (A2AJ)</a>, Osgoode Hall Law School, Université York.',
+    license_btn: "Licence",
+    license_label: "Licence de ce document :",
+    bench_tip: "Sélectionnez pour utiliser les données figées au 1er juin 2026, destinées à l’élaboration du banc d’essai A2AJ (A2AJ Benchmark)",
+    footer_credit: 'Un projet d’<a href="https://a2aj.ca">Access to Algorithmic Justice (A2AJ)</a> — des données juridiques canadiennes accessibles à tous.',
     footer_api: "API",
     footer_bulk: "Données en bloc",
+    footer_privacy: "Politique de confidentialité",
+    footer_terms: "Conditions et licences des données",
     footer_contact: "Nous joindre",
-    disclaimer: "Les documents sont des reproductions non officielles offertes à des fins de recherche et d’enseignement. Vérifiez toujours la source officielle avant de citer.",
+    disclaimer: "Les documents sont des reproductions non officielles offertes à des fins de recherche et d’enseignement, sans aucune affiliation avec les cours, les tribunaux ou les gouvernements qui produisent les documents. Vérifiez toujours la source officielle avant de citer.",
   },
 };
 
@@ -149,7 +165,7 @@ function pick(doc, base) {
 }
 
 async function apiGet(path, params) {
-  const url = new URL(API_BASE + path);
+  const url = new URL(apiBase() + path);
   Object.entries(params).forEach(([k, v]) => {
     if (v !== null && v !== undefined && v !== "") url.searchParams.set(k, v);
   });

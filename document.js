@@ -6,6 +6,7 @@ const CHUNK = 200000; // characters per /fetch request
 const params = new URLSearchParams(location.search);
 const CITATION = params.get("citation") || "";
 const DOC_TYPE = params.get("doc_type") === "laws" ? "laws" : "cases";
+USE_BENCH = params.get("bench") === "1";
 
 let offset = 0;
 let meta = null;
@@ -50,6 +51,12 @@ function renderMeta(doc) {
   const date = fmtDate(pick(doc, "document_date"));
   const official = pick(doc, "url");
 
+  const license = (doc.upstream_license || "").trim();
+  const licenseHtml = escapeHtml(license).replace(
+    /https?:\/\/[^\s<]+[^\s<.,;:)]/g,
+    (url) => `<a href="${url}" target="_blank" rel="noopener">${url}</a>`
+  );
+
   document.title = `${name} — A2AJ`;
   document.getElementById("doc-meta").innerHTML = `
     <h1 class="doc-title">${escapeHtml(name)}</h1>
@@ -60,9 +67,21 @@ function renderMeta(doc) {
       ${date ? `<span>${date}</span>` : ""}
       <span class="badge badge-soft">${t("unofficial")}</span>
     </p>
-    ${official ? `<p><a class="btn btn-outline btn-sm" href="${escapeHtml(official)}" target="_blank" rel="noopener">${t("official")} ↗</a></p>` : ""}
+    <p class="doc-actions">
+      ${official ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(official)}" target="_blank" rel="noopener">${t("official")} ↗</a>` : ""}
+      ${license ? `<button id="license-toggle" class="btn btn-outline btn-sm" type="button" aria-expanded="false" aria-controls="license-box">${t("license_btn")}</button>` : ""}
+    </p>
+    ${license ? `<div id="license-box" class="license-box" hidden><strong>${t("license_label")}</strong> ${licenseHtml}</div>` : ""}
   `;
-  document.getElementById("doc-license").textContent = doc.upstream_license || "";
+
+  const toggle = document.getElementById("license-toggle");
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      const box = document.getElementById("license-box");
+      box.hidden = !box.hidden;
+      toggle.setAttribute("aria-expanded", String(!box.hidden));
+    });
+  }
 }
 
 async function loadChunk() {
@@ -77,7 +96,8 @@ async function loadChunk() {
       doc_type: DOC_TYPE,
       output_language: LANG,
       start_char: offset,
-      end_char: offset + CHUNK,
+      // one char past the chunk so a full chunk means there is truly more to load
+      end_char: offset + CHUNK + 1,
     });
     const doc = (data.results || [])[0];
     if (!doc) {
@@ -89,15 +109,15 @@ async function loadChunk() {
       renderMeta(doc);
     }
 
-    const text = doc[textField()];
+    const text = doc[textField()] || "";
     if (offset === 0 && !text) {
       article.textContent = t("no_text_lang");
       return;
     }
-    rawText += text || "";
+    rawText += text;
     renderText();
-    offset += CHUNK;
-    if (text && text.length >= CHUNK) btn.hidden = false;
+    offset += text.length;
+    if (text.length > CHUNK) btn.hidden = false;
   } catch (err) {
     article.textContent = err.message;
   }

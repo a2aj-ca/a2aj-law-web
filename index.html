@@ -18,7 +18,6 @@
     <img src="assets/logo.png" alt="A2AJ — Access to Algorithmic Justice">
   </a>
   <nav class="header-nav">
-    <a href="https://a2aj.ca" class="header-link">a2aj.ca</a>
     <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Changer de langue">FR</button>
   </nav>
 </header>
@@ -62,7 +61,14 @@
         <button type="submit" class="btn btn-primary" data-i18n="search"></button>
       </div>
 
-      <p class="syntax-tip" data-i18n-html="syntax_tip"></p>
+      <div class="tips-row">
+        <p class="syntax-tip" data-i18n-html="syntax_tip"></p>
+        <label class="bench-toggle">
+          <input type="checkbox" id="bench">
+          <span class="bench-name">a2ajBench</span>
+          <span class="bench-tip" role="tooltip" data-i18n="bench_tip"></span>
+        </label>
+      </div>
     </form>
   </section>
 
@@ -86,6 +92,8 @@
     <a href="https://a2aj.ca">a2aj.ca</a>
     <a href="https://api.a2aj.ca/docs" data-i18n="footer_api"></a>
     <a href="https://a2aj.ca/data/" data-i18n="footer_bulk"></a>
+    <a href="https://a2aj.ca/privacy/" data-i18n="footer_privacy"></a>
+    <a href="https://github.com/a2aj-ca/canadian-legal-data" data-i18n="footer_terms"></a>
     <a href="mailto:a2aj@yorku.ca" data-i18n="footer_contact"></a>
   </p>
   <p class="footer-disclaimer" data-i18n="disclaimer"></p>

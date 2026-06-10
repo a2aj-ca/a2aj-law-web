@@ -3,8 +3,8 @@
 A simple, bilingual (EN/FR) web interface for searching Canadian case law and legislation,
 built for law students. Live at **[law.a2aj.ca](https://law.a2aj.ca)**.
 
-A project of [Access to Algorithmic Justice (A2AJ)](https://a2aj.ca), Osgoode Hall Law School,
-York University. All data comes from the public [A2AJ API](https://api.a2aj.ca/docs) —
+A project of [Access to Algorithmic Justice (A2AJ)](https://a2aj.ca) — making Canadian legal
+data accessible to all. All data comes from the public [A2AJ API](https://api.a2aj.ca/docs) —
 this site is a pure static frontend with no backend of its own.
 
 ## Features
@@ -49,3 +49,17 @@ python3 -m http.server 8000
    (Cloudflare creates the DNS record automatically if the zone is on Cloudflare).
 
 Every push to the default branch deploys automatically.
+
+## Licensing
+
+The code for this web app, the code used to create the dataset by the A2AJ, and any work on the
+dataset undertaken by the A2AJ are subject to an open source [MIT license](LICENSE). Users must
+also comply with upstream licenses found in the `upstream_license` field in the dataset for each
+document, which reflects the licenses through which the A2AJ obtained the document. These upstream
+licenses may include limits on commercial use, as well as other limitations. The A2AJ is committed
+to open source methodologies, and we are actively working to obtain more permissive licenses for
+all data we collect.
+
+## Acknowledgements
+
+This web app's code was generated with the assistance of [Claude Code](https://claude.com/claude-code).
