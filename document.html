@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A2AJ — Document</title>
+  <link rel="icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="./">
+    <img src="assets/logo.png" alt="A2AJ — Access to Algorithmic Justice">
+  </a>
+  <nav class="header-nav">
+    <a href="https://a2aj.ca" class="header-link">a2aj.ca</a>
+    <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Changer de langue">FR</button>
+  </nav>
+</header>
+
+<main class="container reader">
+  <p><a href="./" id="back-link" class="back-link" data-i18n="back"></a></p>
+
+  <div id="doc-meta"></div>
+
+  <article id="doc-text" aria-live="polite"></article>
+
+  <p class="load-more-wrap">
+    <button id="load-more" class="btn btn-outline" data-i18n="load_more" hidden></button>
+  </p>
+
+  <p id="doc-license" class="license-note"></p>
+</main>
+
+<footer class="site-footer">
+  <p data-i18n-html="footer_credit"></p>
+  <p class="footer-links">
+    <a href="https://a2aj.ca">a2aj.ca</a>
+    <a href="https://api.a2aj.ca/docs" data-i18n="footer_api"></a>
+    <a href="https://a2aj.ca/data/" data-i18n="footer_bulk"></a>
+    <a href="mailto:a2aj@yorku.ca" data-i18n="footer_contact"></a>
+  </p>
+  <p class="footer-disclaimer" data-i18n="disclaimer"></p>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="document.js"></script>
+</body>
+</html>

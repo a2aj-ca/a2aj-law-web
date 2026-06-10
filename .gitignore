@@ -1,0 +1,10 @@
+# local reference materials — not part of the deployed site
+BACKGROUND_MATERIALS/
+
+# python venv (used only for local playwright testing)
+.venv/
+
+logs/
+cache/
+__pycache__/
+.claude/

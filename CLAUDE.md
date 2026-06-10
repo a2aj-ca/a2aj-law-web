@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A bilingual (EN/FR) static web UI for law students to search Canadian case law and legislation, hosted at **law.a2aj.ca** via GitHub → Cloudflare Pages. It is a pure frontend over the public A2AJ API (`https://api.a2aj.ca`) — no backend, no framework, no build step, no npm. Keep it that way: the owner explicitly wants simple, minimal, static code.
+
+## Commands
+
+```sh
+# serve locally (any static server)
+python3 -m http.server 8000
+
+# visual/functional testing — playwright lives in the project venv
+.venv/bin/python /tmp/shot.py <url> <out.png>   # write ad-hoc playwright scripts as needed
+```
+
+There is no build, lint, or unit-test tooling. Verification = serve + drive with headless Chromium (installed in `.venv` via `playwright install chromium`), checking for `pageerror` events and screenshotting.
+
+## Architecture
+
+Five files, deployed from the repo root:
+
+- `index.html` + `app.js` — search page: Case Law / Legislation tabs, two query fields (document text → `search_type=full_text`; name/citation → `search_type=name`), dataset/date/sort filters, results with highlighted snippets, coverage table.
+- `document.html` + `document.js` — reader: fetches by `?citation=…&doc_type=…`, loads text in 200k-char chunks (`start_char`/`end_char`) with a Load-more button. Legislation text arrives as light markdown and is rendered by `renderLawText()`; case text is plain pre-wrapped.
+- `i18n.js` — loaded first on both pages; defines the `I18N` dict, `LANG` (persisted in `localStorage["a2aj-lang"]`), `t()`/`applyI18n()` (driven by `data-i18n*` attributes), and shared helpers: `escapeHtml`, `pick()` (bilingual `_en`/`_fr` field fallback), `apiGet()` (throws localized errors, special-cases HTTP 429).
+- `styles.css` — design tokens copied from a2aj.ca's design system (red `#E31837` accent, turquoise links, DM Serif Display headings, IBM Plex Sans body, JetBrains Mono labels, pill buttons). Match these tokens for any new UI.
+
+Key behaviors that aren't obvious from one file:
+
+- **No manual dataset updates.** Dataset `<select>` options and the coverage table are built live from `/coverage` (both doc_types, cached in `sessionStorage`). Never hard-code dataset lists.
+- **Citation fast-path:** if the name field matches `CITATION_CASES`/`CITATION_LAWS` regexes, `app.js` fires a parallel `/fetch` with `end_char=0` (metadata-only) and renders an "exact citation match" card above search results, deduped from them.
+- **Both query fields filled:** runs full-text search, then filters results client-side by name terms (the API can't combine the two search types in one request).
+- **Language toggle re-renders/re-fetches:** UI language also sets `search_language`/`output_language`, so toggling re-runs the current view via the `initLangToggle(onChange)` callback.
+- **Shareable URLs:** search state syncs to the query string (`history.replaceState`) and is restored+executed on load.
+- All user-facing strings go through the `I18N` dict in both languages; all API-sourced strings get `escapeHtml()` (snippets re-allow only `<em>` after escaping).
+
+## API notes (full reference: `BACKGROUND_MATERIALS/api_main.py`)
+
+- Endpoints: `/search`, `/fetch`, `/coverage`; everything is scoped by `doc_type=cases|laws` and bilingual `_en`/`_fr` fields. Results include `url_en`/`url_fr` (official source links) and `upstream_license`.
+- Open CORS; rate limit 1,000 req/hr per IP (handle 429); unknown query params are rejected with 400; `/fetch` miss returns `{}` with HTTP 200 (not 404).
+- `BACKGROUND_MATERIALS/` is read-only local reference (gitignored), not part of the site.
+
+## Deployment
+
+Cloudflare Pages from the GitHub repo: no build command, output dir `/`. Pushing to the default branch deploys. Custom domain: law.a2aj.ca.

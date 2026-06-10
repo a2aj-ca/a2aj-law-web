@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A2AJ — Canadian Legal Data Search</title>
+  <meta name="description" content="Free and open search of Canadian court decisions, tribunal decisions, statutes and regulations. A project of Access to Algorithmic Justice (A2AJ).">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="./">
+    <img src="assets/logo.png" alt="A2AJ — Access to Algorithmic Justice">
+  </a>
+  <nav class="header-nav">
+    <a href="https://a2aj.ca" class="header-link">a2aj.ca</a>
+    <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Changer de langue">FR</button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <section class="hero-lite">
+    <h1 class="hero-title" id="hero-title"></h1>
+    <p class="hero-subtitle" data-i18n="tagline"></p>
+  </section>
+
+  <section class="search-panel">
+    <div class="tabs" role="tablist">
+      <button class="tab active" type="button" role="tab" aria-selected="true" data-type="cases" data-i18n="tab_cases"></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-type="laws" data-i18n="tab_laws"></button>
+    </div>
+
+    <form id="search-form" autocomplete="off">
+      <div class="field">
+        <label for="q-text" data-i18n="label_text"></label>
+        <input type="text" id="q-text" data-i18n-placeholder="ph_text">
+      </div>
+      <div class="field">
+        <label for="q-name" data-i18n="label_name"></label>
+        <input type="text" id="q-name" data-i18n-placeholder="ph_name_cases">
+      </div>
+
+      <div class="filters-row">
+        <select id="f-dataset" data-i18n-aria="label_dataset"></select>
+        <div class="date-pair">
+          <label class="date-label" for="f-from" data-i18n="from"></label>
+          <input type="date" id="f-from">
+          <label class="date-label" for="f-to" data-i18n="to"></label>
+          <input type="date" id="f-to">
+        </div>
+        <select id="f-sort">
+          <option value="default" data-i18n="sort_default"></option>
+          <option value="newest_first" data-i18n="sort_newest"></option>
+          <option value="oldest_first" data-i18n="sort_oldest"></option>
+        </select>
+        <button type="submit" class="btn btn-primary" data-i18n="search"></button>
+      </div>
+
+      <p class="syntax-tip" data-i18n-html="syntax_tip"></p>
+    </form>
+  </section>
+
+  <section id="results" aria-live="polite"></section>
+
+  <section class="coverage">
+    <details id="coverage-details">
+      <summary data-i18n="coverage_title"></summary>
+      <p class="coverage-note" data-i18n="coverage_note"></p>
+      <div class="table-wrap">
+        <table id="coverage-table"></table>
+      </div>
+    </details>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p data-i18n-html="footer_credit"></p>
+  <p class="footer-links">
+    <a href="https://a2aj.ca">a2aj.ca</a>
+    <a href="https://api.a2aj.ca/docs" data-i18n="footer_api"></a>
+    <a href="https://a2aj.ca/data/" data-i18n="footer_bulk"></a>
+    <a href="mailto:a2aj@yorku.ca" data-i18n="footer_contact"></a>
+  </p>
+  <p class="footer-disclaimer" data-i18n="disclaimer"></p>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
