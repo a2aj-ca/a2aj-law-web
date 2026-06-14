@@ -2,7 +2,7 @@
 "use strict";
 
 const API_BASE = "https://api.a2aj.ca";
-const BENCH_API_BASE = "https://bench-06-26-api.a2aj.ca"; // data frozen 2026-06-01 for A2AJ Benchmark
+const BENCH_API_BASE = "https://bench-06-26-api.a2aj.ca"; // data frozen 2026-06-15 for A2AJ Benchmark
 let USE_BENCH = false;
 
 function apiBase() {
@@ -55,7 +55,7 @@ const I18N = {
     unofficial: "Unofficial reproduction",
     license_btn: "Licence",
     license_label: "Licence for this document:",
-    bench_tip: "Select for data frozen as of June 1 2026 for developing A2AJ Benchmark materials",
+    bench_tip: "Select for data frozen as of June 15 2026 for developing A2AJ Benchmark materials",
     footer_credit: 'A project of <a href="https://a2aj.ca">Access to Algorithmic Justice (A2AJ)</a> — making Canadian legal data accessible to all.',
     footer_api: "API",
     footer_bulk: "Bulk data",
@@ -109,7 +109,7 @@ const I18N = {
     unofficial: "Reproduction non officielle",
     license_btn: "Licence",
     license_label: "Licence de ce document :",
-    bench_tip: "Sélectionnez pour utiliser les données figées au 1er juin 2026, destinées à l’élaboration du banc d’essai A2AJ (A2AJ Benchmark)",
+    bench_tip: "Sélectionnez pour utiliser les données figées au 15 juin 2026, destinées à l’élaboration du banc d’essai A2AJ (A2AJ Benchmark)",
     footer_credit: 'Un projet d’<a href="https://a2aj.ca">Access to Algorithmic Justice (A2AJ)</a> — des données juridiques canadiennes accessibles à tous.',
     footer_api: "API",
     footer_bulk: "Données en bloc",
