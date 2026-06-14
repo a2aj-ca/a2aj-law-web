@@ -65,6 +65,7 @@ function renderMeta(doc) {
       ${citation ? `<span>${escapeHtml(citation)}</span>` : ""}
       ${citation2 ? `<span>${escapeHtml(citation2)}</span>` : ""}
       ${date ? `<span>${date}</span>` : ""}
+      ${citationCountHtml(doc, DOC_TYPE)}
       <span class="badge badge-soft">${t("unofficial")}</span>
     </p>
     <p class="doc-actions">

@@ -368,6 +368,10 @@ a { color: inherit; text-decoration: none; }
 }
 .badge-soft { color: var(--color-gray-400); text-transform: none; }
 
+/* inbound-citation count: a solid chip when known, muted text when unavailable */
+.badge-count { text-transform: none; color: var(--color-gray-600); }
+.cite-na { color: var(--color-gray-400); }
+
 .official-link { color: var(--color-turquoise-dark); }
 .official-link:hover { text-decoration: underline; }
 

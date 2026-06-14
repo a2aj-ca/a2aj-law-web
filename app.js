@@ -102,6 +102,7 @@ function resultCard(item, { direct = false } = {}) {
       ${citation ? `<span>${escapeHtml(citation)}</span>` : ""}
       ${citation2 ? `<span>${escapeHtml(citation2)}</span>` : ""}
       ${date ? `<span>${date}</span>` : ""}
+      ${citationCountHtml(item, DOC_TYPE)}
       ${official ? `<a class="official-link" href="${escapeHtml(official)}" target="_blank" rel="noopener">${t("official")} ↗</a>` : ""}
     </p>
     ${snippet ? `<p class="snippet">…${snippet}…</p>` : ""}

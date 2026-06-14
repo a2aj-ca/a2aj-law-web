@@ -35,6 +35,8 @@ const I18N = {
     no_results: "No results found. Try different terms, or check the coverage list below — not every court or year is included yet.",
     name_filtered: "Results matching document text, filtered by name",
     direct_match: "Exact citation match",
+    citations: (n) => `${n.toLocaleString("en-CA")} ${n === 1 ? "Citation" : "Citations"}`,
+    citations_na: "No citation count",
     official: "Official source",
     coverage_title: "What's included? Coverage & datasets",
     coverage_note: "This list is generated live from the A2AJ database and updates automatically as datasets grow.",
@@ -87,6 +89,8 @@ const I18N = {
     no_results: "Aucun résultat. Essayez d’autres termes ou consultez la liste des collections ci-dessous — certaines cours ou années ne sont pas encore incluses.",
     name_filtered: "Résultats correspondant au texte, filtrés par intitulé",
     direct_match: "Correspondance exacte de la référence",
+    citations: (n) => `${n.toLocaleString("fr-CA")} citation${n === 1 ? "" : "s"}`,
+    citations_na: "Nombre de citations indisponible",
     official: "Source officielle",
     coverage_title: "Contenu : couverture et collections",
     coverage_note: "Cette liste est générée en direct à partir de la base de données A2AJ et se met à jour automatiquement.",
@@ -162,6 +166,17 @@ function localeNum(n) {
 /* Pick a bilingual field in the current language, falling back to the other. */
 function pick(doc, base) {
   return doc[`${base}_${LANG}`] ?? doc[`${base}_${LANG === "en" ? "fr" : "en"}`] ?? null;
+}
+
+/* Inbound-citation count chip for a case. Cases only (laws never carry it).
+   A numeric value — including 0 — is a real count; a missing field means the
+   dataset has no citation data collected (e.g. no neutral citations). */
+function citationCountHtml(doc, docType) {
+  if (docType !== "cases") return "";
+  const n = doc.citing_cases_count;
+  return typeof n === "number"
+    ? `<span class="badge badge-count">${t("citations", n)}</span>`
+    : `<span class="cite-na">${t("citations_na")}</span>`;
 }
 
 async function apiGet(path, params) {
