@@ -513,6 +513,9 @@ a { color: inherit; text-decoration: none; }
   .hero-lite { padding: 2rem 0 1.5rem; }
   .search-panel { padding: 1.25rem 1rem; }
   .filters-row { flex-direction: column; align-items: stretch; }
+  /* row layout used 220px as a min-width; in the column layout flex-basis is the
+     main (vertical) axis, so reset it or the select balloons to 220px tall */
+  #f-dataset { flex: 0 0 auto; }
   .date-pair { flex-wrap: wrap; }
   .btn-primary { width: 100%; }
 }
