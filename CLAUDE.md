@@ -20,17 +20,20 @@ There is no build, lint, or unit-test tooling. Verification = serve + drive with
 
 ## Architecture
 
-Five files, deployed from the repo root:
+Six source files plus a logo asset, all deployed from the repo root:
 
-- `index.html` + `app.js` — search page: Case Law / Legislation tabs, two query fields (document text → `search_type=full_text`; name/citation → `search_type=name`), dataset/date/sort filters, results with highlighted snippets, coverage table.
-- `document.html` + `document.js` — reader: fetches by `?citation=…&doc_type=…`, loads text in 200k-char chunks (`start_char`/`end_char`) with a Load-more button. Legislation text arrives as light markdown and is rendered by `renderLawText()`; case text is plain pre-wrapped.
-- `i18n.js` — loaded first on both pages; defines the `I18N` dict, `LANG` (persisted in `localStorage["a2aj-lang"]`), `t()`/`applyI18n()` (driven by `data-i18n*` attributes), and shared helpers: `escapeHtml`, `pick()` (bilingual `_en`/`_fr` field fallback), `apiGet()` (throws localized errors, special-cases HTTP 429).
+- `index.html` + `app.js` — search page: Case Law / Legislation tabs, two query fields (document text → `search_type=full_text`; name/citation → `search_type=name`), dataset/date/sort filters, an a2ajBench toggle, results with highlighted snippets and inbound-citation counts, coverage table.
+- `document.html` + `document.js` — reader: fetches by `?citation=…&doc_type=…` (`&bench=1` in bench mode), loads text in 200k-char chunks (`start_char`/`end_char`) with a Load-more button. Renders metadata, a collapsible `upstream_license` box (URLs auto-linked), then the text. Legislation text arrives as light markdown and is rendered by `renderLawText()`; case text is plain pre-wrapped.
+- `i18n.js` — loaded first on both pages; defines the `I18N` dict, `LANG` (persisted in `localStorage["a2aj-lang"]`), `t()`/`applyI18n()` (driven by `data-i18n*` attributes), the API bases (`API_BASE`, `BENCH_API_BASE`, the `USE_BENCH` flag and `apiBase()` selector), and shared helpers: `escapeHtml`, `pick()` (bilingual `_en`/`_fr` field fallback), `citationCountHtml()`, `apiGet()` (throws localized errors, special-cases HTTP 429).
 - `styles.css` — design tokens copied from a2aj.ca's design system (red `#E31837` accent, turquoise links, DM Serif Display headings, IBM Plex Sans body, JetBrains Mono labels, pill buttons). Match these tokens for any new UI.
+- `assets/logo.png` — brand mark used in both page headers and as the favicon.
 
 Key behaviors that aren't obvious from one file:
 
 - **No manual dataset updates.** Dataset `<select>` options and the coverage table are built live from `/coverage` (both doc_types, cached in `sessionStorage`). Never hard-code dataset lists.
 - **Citation fast-path:** if the name field matches `CITATION_CASES`/`CITATION_LAWS` regexes, `app.js` fires a parallel `/fetch` with `end_char=0` (metadata-only) and renders an "exact citation match" card above search results, deduped from them.
+- **a2ajBench toggle:** a checkbox switches every API call between the live API (`API_BASE`) and a frozen benchmark mirror (`BENCH_API_BASE`, currently `https://bench-06-26-api.a2aj.ca`, data frozen 2026-06-15) via `apiBase()`. The mode syncs to the URL (`bench=1`), is carried into the document-reader links, and keys the coverage `sessionStorage` cache separately.
+- **Inbound-citation counts:** `citationCountHtml()` renders a `citing_cases_count` chip on case results and documents (cases only — laws never carry it). A numeric `0` is a real count; a missing field shows a "no citation count" note.
 - **Both query fields filled:** runs full-text search, then filters results client-side by name terms (the API can't combine the two search types in one request).
 - **Language toggle re-renders/re-fetches:** UI language also sets `search_language`/`output_language`, so toggling re-runs the current view via the `initLangToggle(onChange)` callback.
 - **Shareable URLs:** search state syncs to the query string (`history.replaceState`) and is restored+executed on load.
