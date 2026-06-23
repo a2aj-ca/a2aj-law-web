@@ -4,7 +4,7 @@
 const CHUNK = 200000; // characters per /fetch request
 
 const params = new URLSearchParams(location.search);
-const CITATION = params.get("citation") || "";
+const CITATION = cleanQuery(params.get("citation") || "");
 const DOC_TYPE = params.get("doc_type") === "laws" ? "laws" : "cases";
 USE_BENCH = params.get("bench") === "1";
 

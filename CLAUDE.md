@@ -24,7 +24,7 @@ Six source files plus a logo asset, all deployed from the repo root:
 
 - `index.html` + `app.js` — search page: Case Law / Legislation tabs, two query fields (document text → `search_type=full_text`; name/citation → `search_type=name`), dataset/date/sort filters, an a2ajBench toggle, results with highlighted snippets and inbound-citation counts, coverage table.
 - `document.html` + `document.js` — reader: fetches by `?citation=…&doc_type=…` (`&bench=1` in bench mode), loads text in 200k-char chunks (`start_char`/`end_char`) with a Load-more button. Renders metadata, a collapsible `upstream_license` box (URLs auto-linked), then the text. Legislation text arrives as light markdown and is rendered by `renderLawText()`; case text is plain pre-wrapped.
-- `i18n.js` — loaded first on both pages; defines the `I18N` dict, `LANG` (persisted in `localStorage["a2aj-lang"]`), `t()`/`applyI18n()` (driven by `data-i18n*` attributes), the API bases (`API_BASE`, `BENCH_API_BASE`, the `USE_BENCH` flag and `apiBase()` selector), and shared helpers: `escapeHtml`, `pick()` (bilingual `_en`/`_fr` field fallback), `citationCountHtml()`, `apiGet()` (throws localized errors, special-cases HTTP 429).
+- `i18n.js` — loaded first on both pages; defines the `I18N` dict, `LANG` (persisted in `localStorage["a2aj-lang"]`), `t()`/`applyI18n()` (driven by `data-i18n*` attributes), the API bases (`API_BASE`, `BENCH_API_BASE`, the `USE_BENCH` flag and `apiBase()` selector), and shared helpers: `escapeHtml`, `pick()` (bilingual `_en`/`_fr` field fallback), `citationCountHtml()`, `cleanQuery()` (strips invisible bidi/zero-width characters from pasted queries), `apiGet()` (throws localized errors, special-cases HTTP 429).
 - `styles.css` — design tokens copied from a2aj.ca's design system (red `#E31837` accent, turquoise links, DM Serif Display headings, IBM Plex Sans body, JetBrains Mono labels, pill buttons). Match these tokens for any new UI.
 - `assets/logo.png` — brand mark used in both page headers and as the favicon.
 
@@ -37,13 +37,13 @@ Key behaviors that aren't obvious from one file:
 - **Both query fields filled:** runs full-text search, then filters results client-side by name terms (the API can't combine the two search types in one request).
 - **Language toggle re-renders/re-fetches:** UI language also sets `search_language`/`output_language`, so toggling re-runs the current view via the `initLangToggle(onChange)` callback.
 - **Shareable URLs:** search state syncs to the query string (`history.replaceState`) and is restored+executed on load.
+- **Pasted-citation hygiene:** `cleanQuery()` strips invisible bidirectional/zero-width control characters (LTR/RTL overrides incl. U+202C/U+202D, LRM/RLM, isolates, ZWSP, BOM) and folds exotic spaces to plain spaces. `app.js` applies it to both query fields in place and to shared URLs; `document.js` applies it to the `?citation=` param — otherwise a citation like `[1990] 1 SCR 282` pasted from a PDF silently fails to match.
 - All user-facing strings go through the `I18N` dict in both languages; all API-sourced strings get `escapeHtml()` (snippets re-allow only `<em>` after escaping).
 
-## API notes (full reference: `BACKGROUND_MATERIALS/api_main.py`)
+## API notes
 
 - Endpoints: `/search`, `/fetch`, `/coverage`; everything is scoped by `doc_type=cases|laws` and bilingual `_en`/`_fr` fields. Results include `url_en`/`url_fr` (official source links) and `upstream_license`.
 - Open CORS; rate limit 1,000 req/hr per IP (handle 429); unknown query params are rejected with 400; `/fetch` miss returns `{}` with HTTP 200 (not 404).
-- `BACKGROUND_MATERIALS/` is read-only local reference (gitignored), not part of the site.
 
 ## Deployment
 

@@ -155,6 +155,18 @@ function escapeHtml(s) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+/* Pasted citations (e.g. "[1990] 1 SCR 282" copied from a PDF or court site) often
+   carry invisible Unicode control characters that make an exact lookup silently fail:
+   bidirectional marks/overrides (LRM/RLM, LRE…RLO, isolates, and the U+202C POP
+   DIRECTIONAL FORMATTING / U+202D LEFT-TO-RIGHT OVERRIDE pair users have reported) and
+   zero-width characters/BOM. Strip those, and fold exotic spaces (NBSP, etc.) to a plain
+   space, so the query becomes regular ASCII-friendly text. */
+function cleanQuery(s) {
+  return String(s ?? "")
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g, "")
+    .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, " ");
+}
+
 function fmtDate(iso) {
   return iso ? String(iso).slice(0, 10) : "";
 }

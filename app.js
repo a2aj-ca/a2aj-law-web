@@ -121,6 +121,10 @@ function resultCard(item, { direct = false } = {}) {
 }
 
 async function doSearch() {
+  // Pasted citations often carry invisible bidi/zero-width characters; strip them in
+  // place so the value the user sees, shares, and searches is plain regular text.
+  $("#q-text").value = cleanQuery($("#q-text").value);
+  $("#q-name").value = cleanQuery($("#q-name").value);
   const text = $("#q-text").value.trim();
   const name = $("#q-name").value.trim();
   if (!text && !name) return;
@@ -194,8 +198,10 @@ async function doSearch() {
 function syncUrl() {
   const p = new URLSearchParams();
   p.set("type", DOC_TYPE);
-  if ($("#q-text").value.trim()) p.set("text", $("#q-text").value.trim());
-  if ($("#q-name").value.trim()) p.set("name", $("#q-name").value.trim());
+  const text = cleanQuery($("#q-text").value).trim();
+  const name = cleanQuery($("#q-name").value).trim();
+  if (text) p.set("text", text);
+  if (name) p.set("name", name);
   if ($("#f-dataset").value) p.set("dataset", $("#f-dataset").value);
   if ($("#f-from").value) p.set("from", $("#f-from").value);
   if ($("#f-to").value) p.set("to", $("#f-to").value);
