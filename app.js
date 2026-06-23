@@ -6,9 +6,20 @@ const $ = (sel) => document.querySelector(sel);
 let DOC_TYPE = "cases";
 let COVERAGE = { cases: [], laws: [] }; // populated live from /coverage
 
-/* Loose citation patterns — used to decide whether the name field is worth a direct /fetch */
-const CITATION_CASES = /^\[?\d{4}\]?\s+[A-Za-zÀ-ÿ]+\s+\d+/;
+/* Loose citation patterns — used to decide whether the name field is worth a direct /fetch.
+   Cases cover both neutral ("2020 SCC 5") and older reporter-style ("[1999] 3 SCR 456",
+   where a volume number precedes the reporter) citations. */
+const CITATION_CASES = /^\[?\d{4}\]?,?\s+(\d+\s+)?[A-Za-zÀ-ÿ]+\s+\d+/;
 const CITATION_LAWS = /^(RSC|SC|SOR|LRC|LC|DORS|RSO|SO|LRO|LO|O\s?Reg|Règl|RSBC|SBC|BC\s?Reg)\b/i;
+
+/* The name search runs through the API's query parser, where characters like brackets,
+   braces and quotes are reserved syntax — e.g. "[1999] 3 SCR 456" otherwise fails with a
+   400 parse error. Names match on word tokens (punctuation is ignored on both sides), so
+   neutralize the reserved characters to spaces. Full-text search keeps them: it relies on
+   the AND/OR/quote/wildcard syntax. */
+function sanitizeNameQuery(q) {
+  return q.replace(/[-+=&|!(){}[\]^"~*?:\\\/<>]/g, " ").replace(/\s+/g, " ").trim();
+}
 
 /* ---------- coverage (live, no manual updates) ---------- */
 
@@ -134,10 +145,12 @@ async function doSearch() {
         .then((d) => (d.results || [])[0] || null).catch(() => null)
     : Promise.resolve(null);
 
-  // Main search: document text takes priority; otherwise search by name
+  // Main search: document text takes priority; otherwise search by name.
+  // Name queries are sanitized so reserved characters (e.g. the brackets in
+  // "[1999] 3 SCR 456") can't trip the API's query parser.
   const searchPromise = apiGet("/search", {
     ...params,
-    query: text || name,
+    query: text || sanitizeNameQuery(name),
     search_type: text ? "full_text" : "name",
   });
 
