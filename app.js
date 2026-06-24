@@ -8,8 +8,15 @@ let COVERAGE = { cases: [], laws: [] }; // populated live from /coverage
 
 /* Loose citation patterns — used to decide whether the name field is worth a direct /fetch.
    Cases cover both neutral ("2020 SCC 5") and older reporter-style ("[1999] 3 SCR 456",
-   where a volume number precedes the reporter) citations. */
-const CITATION_CASES = /^\[?\d{4}\]?,?\s+(\d+\s+)?[A-Za-zÀ-ÿ]+\s+\d+/;
+   where a volume number precedes the reporter) citations. The reporter token allows dots
+   so dotted forms ("[1990] 1 S.C.R. 282") match as well as "SCR" — the /fetch endpoint
+   normalizes the punctuation itself, this only decides whether to fire it. */
+const CITATION_CASES = /^\[?\d{4}\]?,?\s+(\d+\s+)?[A-Za-zÀ-ÿ.]+\s+\d+/;
+/* IRB docket numbers (RPD/RAD) are the citation for those cases, which carry no name at
+   all — e.g. "MB7-15824", "TC4-101510". A name search can never find them, but /fetch
+   matches the docket exactly, so treat a bare docket as citation-like. (Dashes are folded
+   to a plain ASCII hyphen by cleanQuery before this runs.) */
+const CITATION_DOCKET = /^[A-Za-z]{2}\d{1,2}-\d{3,}$/;
 const CITATION_LAWS = /^(RSC|SC|SOR|LRC|LC|DORS|RSO|SO|LRO|LO|O\s?Reg|Règl|RSBC|SBC|BC\s?Reg)\b/i;
 
 /* The name search runs through the API's query parser, where characters like brackets,
@@ -143,7 +150,9 @@ async function doSearch() {
   };
 
   // Direct citation lookup (metadata only: end_char=0) when the name field looks like a citation
-  const citationLike = name && (DOC_TYPE === "cases" ? CITATION_CASES : CITATION_LAWS).test(name);
+  const citationLike = name && (DOC_TYPE === "cases"
+    ? CITATION_CASES.test(name) || CITATION_DOCKET.test(name)
+    : CITATION_LAWS.test(name));
   const directPromise = citationLike
     ? apiGet("/fetch", { citation: name, doc_type: DOC_TYPE, output_language: "both", end_char: 0 })
         .then((d) => (d.results || [])[0] || null).catch(() => null)

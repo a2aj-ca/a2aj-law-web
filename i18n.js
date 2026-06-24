@@ -159,11 +159,15 @@ function escapeHtml(s) {
    carry invisible Unicode control characters that make an exact lookup silently fail:
    bidirectional marks/overrides (LRM/RLM, LRE…RLO, isolates, and the U+202C POP
    DIRECTIONAL FORMATTING / U+202D LEFT-TO-RIGHT OVERRIDE pair users have reported) and
-   zero-width characters/BOM. Strip those, and fold exotic spaces (NBSP, etc.) to a plain
-   space, so the query becomes regular ASCII-friendly text. */
+   zero-width characters/BOM. Strip those, fold exotic spaces (NBSP, etc.) to a plain
+   space, and fold the Unicode dash family (en/em dash, minus sign, non-breaking and
+   fullwidth hyphens, etc.) to a plain ASCII hyphen: the API matches IRB docket numbers
+   like "MB7-15824" exactly and rejects a pasted en-dash, so a docket copied from a PDF
+   would otherwise silently fail. The query becomes regular ASCII-friendly text. */
 function cleanQuery(s) {
   return String(s ?? "")
     .replace(/[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g, "")
+    .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-")
     .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, " ");
 }
 
